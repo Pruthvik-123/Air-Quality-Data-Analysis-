@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Air Quality Checker</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      transition: background-color 0.3s, color 0.3s;
+      color: #333;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      justify-content: center;
+    }
+
+    /* Light mode styles */
+    .light-mode {
+      background: linear-gradient(-45deg, #e0f7fa, #f1f8e9, #fff3e0, #fce4ec);
+      color: #333;
+    }
+
+    /* Dark mode styles */
+    .dark-mode {
+      background: linear-gradient(135deg, rgba(38, 50, 56, 0.9), rgba(55, 71, 79, 0.9), rgba(69, 90, 100, 0.9), rgba(96, 125, 139, 0.9));
+      color: #fff;
+      background-size: 400% 400%;
+      animation: gradientAnimation 5s ease infinite;
+    }
+
+    @keyframes gradientAnimation {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    header {
+      padding: 30px 0;
+      width: 100%;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 3rem;
+      text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .main {
+      width: 90%;
+      max-width: 1000px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 40px 50px;
+      margin-bottom: 50px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+      backdrop-filter: blur(12px);
+      transition: background-color 0.3s;
+    }
+
+    .input-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 25px;
+      margin-bottom: 30px;
+    }
+
+    .input-item label {
+      font-weight: bold;
+      font-size: 1rem;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .input-item input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+      font-size: 1rem;
+      background-color: rgba(255,255,255,0.6);
+    }
+
+    .predict-btn {
+      width: 100%;
+      padding: 15px;
+      font-size: 1.2rem;
+      border: none;
+      background-color: #009688;
+      color: white;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .predict-btn:hover {
+      background-color: #00796b;
+      transform: scale(1.03);
+    }
+
+    .result-box {
+      margin-top: 40px;
+      padding: 25px;
+      border-radius: 12px;
+      text-align: center;
+      transition: background 0.4s ease;
+    }
+
+    .result-icon {
+      font-size: 3.5rem;
+      margin-bottom: 10px;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.1); opacity: 0.8; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    h2 {
+      margin: 10px 0 0;
+      font-size: 1.8rem;
+    }
+
+    .toggle-btn {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      padding: 10px 15px;
+      font-size: 1.1rem;
+      background-color: #fff;
+      border: 2px solid #333;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .icon {
+      font-size: 1.8rem;
+      margin-right: 10px;
+      color: #009688;
+    }
+
+    @media (max-width: 600px) {
+      header h1 {
+        font-size: 2.2rem;
+      }
+      .main {
+        padding: 30px 20px;
+      }
+    }
+  </style>
+</head>
+<body class="light-mode">
+  <button class="toggle-btn" onclick="toggleMode()">Switch to Dark Mode</button>
+
+  <header>
+    <h1><i class="fas fa-cloud-sun"></i> Air Quality Checker</h1>
+  </header>
+
+  <div class="main">
+    <div class="input-grid">
+      <div class="input-item">
+        <label><i class="fas fa-thermometer-half icon"></i>Temperature (°C)</label>
+        <input id="temperature" type="number">
+      </div>
+      <div class="input-item">
+        <label><i class="fas fa-tint icon"></i>Humidity (%)</label>
+        <input id="humidity" type="number">
+      </div>
+      <div class="input-item">
+        <label><i class="fas fa-smog icon"></i>PM2.5 (µg/m³)</label>
+        <input id="pm25" type="number">
+      </div>
+      <div class="input-item">
+        <label><i class="fas fa-cloud icon"></i>PM10 (µg/m³)</label>
+        <input id="pm10" type="number">
+      </div>
+      <div class="input-item">
+        <label><i class="fas fa-wind icon"></i>NO2 (µg/m³)</label>
+        <input id="no2" type="number">
+      </div>
+      <div class="input-item">
+        <label><i class="fas fa-cloud-rain icon"></i>SO2 (µg/m³)</label>
+        <input id="so2" type="number">
+      </div>
+      <div class="input-item">
+        <label><i class="fas fa-leaf icon"></i>CO (mg/m³)</label>
+        <input id="co" type="number">
+      </div>
+      <div class="input-item">
+        <label><i class="fas fa-industry icon"></i>Industrial Proximity (km)</label>
+        <input id="proximity" type="number">
+      </div>
+      <div class="input-item">
+        <label><i class="fas fa-users icon"></i>Population Density</label>
+        <input id="populationDensity" type="number">
+      </div>
+    </div>
+    <button class="predict-btn" onclick="predictAirQuality()">Predict Air Quality</button>
+
+    <div id="result" class="result-box" style="display: none;">
+      <div id="icon" class="result-icon"></div>
+      <h2 id="predictionText"></h2>
+    </div>
+  </div>
+
+  <script>
+    function predictAirQuality() {
+      const inputs = {
+        temperature: document.getElementById('temperature'),
+        humidity: document.getElementById('humidity'),
+        pm25: document.getElementById('pm25'),
+        pm10: document.getElementById('pm10'),
+        no2: document.getElementById('no2'),
+        so2: document.getElementById('so2'),
+        co: document.getElementById('co'),
+        proximity: document.getElementById('proximity'),
+        populationDensity: document.getElementById('populationDensity')
+      };
+    
+      // Validate all fields
+      for (const key in inputs) {
+        const value = parseFloat(inputs[key].value);
+        if (isNaN(value)) {
+          alert(`Please enter a valid number for ${key}`);
+          inputs[key].focus();
+          return;
+        }
+        if (value < 0) {
+          alert(`${key.replace(/([A-Z])/g, ' $1')} cannot be negative`);
+          inputs[key].focus();
+          return;
+        }
+      }
+    
+      // Create data object after validation
+      const data = {
+        temperature: inputs.temperature.value,
+        humidity: inputs.humidity.value,
+        pm25: inputs.pm25.value,
+        pm10: inputs.pm10.value,
+        no2: inputs.no2.value,
+        so2: inputs.so2.value,
+        co: inputs.co.value,
+        proximity: inputs.proximity.value,
+        populationDensity: inputs.populationDensity.value
+      };
+    
+      fetch('/predict', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      })
+      .then(response => response.json())
+      .then(result => {
+        const resultBox = document.getElementById('result');
+        const icon = document.getElementById('icon');
+        const text = document.getElementById('predictionText');
+        resultBox.style.display = 'block';
+    
+        if (result.error) {
+          icon.innerHTML = '<i class="fas fa-exclamation-triangle" style="color:#e53935;"></i>';
+          text.textContent = "Error: " + result.error;
+          resultBox.style.background = "#ffcdd2";
+          return;
+        }
+    
+        let color = "#eee", iconHTML = "", backgroundColor = "#ffffff";
+        switch (result.predictionOutput) {
+          case "Good":
+            color = "#c8e6c9";
+            iconHTML = '<i class="fas fa-leaf" style="color: #2e7d32;"></i>';
+            backgroundColor = "#e8f5e9"; 
+            break;
+          case "Moderate":
+            color = "#fff9c4";
+            iconHTML = '<i class="fas fa-smog" style="color: #fbc02d;"></i>';
+            backgroundColor = "#fffde7";
+            break;
+          case "Poor":
+            color = "#ffe0b2";
+            iconHTML = '<i class="fas fa-cloud" style="color: #ef6c00;"></i>';
+            backgroundColor = "#fff3e0";
+            break;
+          case "Hazardous":
+            color = "#ffccbc";
+            iconHTML = '<i class="fas fa-skull-crossbones" style="color: #b71c1c;"></i>';
+            backgroundColor = "#ffebee";
+            break;
+          default:
+            iconHTML = '<i class="fas fa-question-circle"></i>';
+        }
+    
+        resultBox.style.background = color;
+        document.body.style.backgroundColor = backgroundColor;
+        icon.innerHTML = iconHTML;
+        text.textContent = "Air Quality is: " + result.predictionOutput;
+      })
+      .catch(err => {
+        alert("Error predicting air quality.");
+        console.error(err);
+      });
+    }
+    
+  </script>
+</body>
+</html>
